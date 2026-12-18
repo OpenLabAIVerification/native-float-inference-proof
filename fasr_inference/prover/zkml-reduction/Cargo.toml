@@ -1,0 +1,34 @@
+[package]
+name = "zkml-reduction"
+version = "0.1.0"
+edition = "2024"
+
+[[bin]]
+name = "zkml_verify_file"
+path = "src/bin/zkml_verify_file.rs"
+test = false
+
+[[bin]]
+name = "zkml_cast_census"
+path = "src/bin/zkml_cast_census.rs"
+test = false
+
+[features]
+test-support = []
+field_k3 = ["zkml-verifier/field_k3"]
+stmt_dev = ["zkml-verifier/stmt_dev"]
+wire-classify = ["zkml-verifier/wire-classify"]
+fs_trace = []
+
+[dependencies]
+ark-ff = { version = "0.6.0", features = ["parallel"] }
+ark-poly = { version = "0.6.0", features = ["parallel"] }
+blake3 = "=1.8.5"
+rayon = "1"
+sha2 = "0.11.0"
+sha3 = "0.11.0"
+zkml-verifier = { path = "../zkml-verifier" }
+
+[dev-dependencies]
+ark-bn254 = "0.6.0"
+ark-std = { version = "0.6.0", features = ["parallel"] }

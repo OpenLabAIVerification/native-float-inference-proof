@@ -1,0 +1,43 @@
+# Build products and local environments
+/artifacts/
+target/
+.venv/
+__pycache__/
+*.py[cod]
+.DS_Store
+.env
+.env.*
+
+# Inputs, registration material and generated proof files
+/data/
+/models/
+/checkpoints/
+/keys/
+/ledger/
+*.key
+*.pem
+*.seed
+*.ids
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.zkll*
+*.manifest
+*.v6reg
+*.zkreg
+*.mr14
+*.expect
+*.zkp*
+*.proof
+*.bin
+
+# Run output and profiles
+/runs/
+/results/
+/experimental_results/
+*.log
+*.jsonl
+*.nsys-rep
+*.ncu-rep
+*.sqlite
