@@ -102,12 +102,9 @@ pub const STMT_V4: u8 = 4;
 pub const STMT_DEV: u8 = 0xF4;
 
 pub const STMT_DEV_C1B: u8 = 0xF5;
-/// DEV statement byte of the version-6 full-ZK profile (0xF6). Admitted by the statement
-/// screen in a DEV build only (S0b-Z Z1); a record build refuses it by name.
+/// Version 6 development byte. Not admitted in a release build.
 pub const STMT_DEV_V6ZK: u8 = 0xF6;
-/// DEV statement byte of the version-7 full-ZK profile (0xF7): inherits all v6-ZK invariants
-/// and adopts CC-22 (34-bit 2-limb row-scale RTIE) and CC-39a (33-site exact unshifted Mode T v2).
-/// Admitted by the statement screen in a DEV build only; a record build refuses it by name.
+/// Version 7 development byte: two-limb row scales and Mode T v2.
 pub const STMT_DEV_V7ZK: u8 = 0xF7;
 /// Refusal text of a record build at the C1a DEV byte (site Statement).
 pub const NAME_DEV_NOT_OF_RECORD: &str = "statement version 0xF4 is DEV, not of record";
@@ -151,16 +148,15 @@ pub const fn is_c1a(stmt: u8) -> bool {
 pub const fn is_c1b(stmt: u8) -> bool {
     stmt == STMT_DEV_C1B
 }
-/// True at the v6+ full-ZK DEV bytes 0xF6 and 0xF7: all inherited v6-ZK invariants key on it
-/// fail-closed. For legacy 0xF6-only arms use [`is_v6_exact`]; for 0xF7-only arms use [`is_v7zk`].
+/// Shared DEV checks for F6 and F7. Use the exact predicates for one byte.
 pub const fn is_v6zk(byte: u8) -> bool {
     byte == STMT_DEV_V6ZK || byte == STMT_DEV_V7ZK
 }
-/// True only at the legacy version-6 full-ZK DEV byte 0xF6 (never 0xF7).
+/// Select only the legacy F6 development byte.
 pub const fn is_v6_exact(byte: u8) -> bool {
     byte == STMT_DEV_V6ZK
 }
-/// True only at the version-7 full-ZK DEV byte 0xF7 (never 0xF6).
+/// Select only the F7 development byte.
 pub const fn is_v7zk(byte: u8) -> bool {
     byte == STMT_DEV_V7ZK
 }

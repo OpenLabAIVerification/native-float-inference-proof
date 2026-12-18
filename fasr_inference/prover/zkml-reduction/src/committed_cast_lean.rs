@@ -63,10 +63,7 @@ pub fn fp8_w_bits(frac_bits: u32) -> u32 {
 /// The value `L_Q` carries for the alphabet row with dyadic exponent `k` at
 /// frac `f`: `q = 2^(K_MAX − k)` in the scaled regime, the row's own half-ulp
 /// `hb = 2^(f + k − 1)` above frac 40 ([`fp8_row_halfulp`]).
-///
-/// ONE body, called by [`pair_of`] (the witness) and by [`alphabet_pairs`] (the
-/// table). Two bodies for one rule is `MEMORY: fix-one-grep-for-siblings`, and
-/// these two are the pair that must agree or no honest proof verifies.
+/// The witness and the alphabet table must use the same rule.
 #[inline]
 pub fn fp8_row_second(frac_bits: u32, k: i32) -> Option<i128> {
     let sh = if fp8_row_halfulp(frac_bits) {
@@ -273,13 +270,7 @@ fn eq_point(tau: &[E], p: &[E]) -> E {
         .fold(E::one(), |a, b| a * b)
 }
 
-/// `eq(bits(i), p)`: the public sparse exception indicator, one term.
-///
-/// **`point[j]` binds bit `j` of the index: LSB FIRST.** That is
-/// `sumcheck_ext::fold_base_by_ext`'s convention (it pairs `2k` / `2k+1`, so the
-/// FIRST coordinate is the low bit) and `eq_weights_ext`'s. Writing it MSB-first
-/// is invisible at `n_vars = 1`, where the two coincide: which is exactly how it
-/// survived the whole `pad`-to-length-2 corpus and only failed at `n_vars = 12`.
+/// Coordinate j binds bit j, matching the low-bit-first fold order.
 fn eq_index(i: usize, p: &[E]) -> E {
     let mut acc = E::one();
     for (j, &pj) in p.iter().enumerate() {
@@ -960,7 +951,7 @@ pub fn verify_lean_cast(
     if top_row_unbounded_refused(p) {
         { rj("v3_top_row_unbounded", line!()); return None; }
     }
-    // CC-24: no exception list at the full-ZK byte 0xF6 (indices into weight-dependent data).
+    // Do not expose weight-dependent exception indices.
     if crate::resident::reduce::masked_port::cast_exceptions_gate(proof.exceptions.len()).is_err() {
         { rj(crate::resident::reduce::masked_port::NAME_CC24_EXCEPTIONS, line!()); return None; }
     }
@@ -1231,10 +1222,7 @@ pub const SITE_RANGE_BITS: u32 = 16;
 /// squeezed, and the other two fields are constants: so this is a pure function
 /// of transcript-bound public data and neither side is handed a parameter.
 ///
-/// `bound_w: true` is not optional. Without it `q·(w − a) ≡ HB − U (mod p)` is
-/// satisfiable by a WRAPPED `w` over Goldilocks (the module doc's
-/// `the_unbounded_w_gap_is_real`, and `MEMORY: u64-bounds-vacuous-over-goldilocks`),
-/// and the reveal path's `magnitude_in_budget` has no analogue here.
+/// Require bound_w to exclude wrapped field representatives.
 pub fn site_params(target_frac: u32) -> LeanParams {
     site_params_of::<Fp8>(target_frac)
 }

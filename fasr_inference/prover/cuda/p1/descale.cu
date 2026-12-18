@@ -109,7 +109,7 @@ __device__ __forceinline__ fasr::ext3 warp_sum_e3(fasr::ext3 v) {
 }
 
 // Public exponentiation base^exp for public 20-bit exp (idx0 < MAX_BLOCKS * TPB = 2^20).
-// Rolled loop keeps SASS compact and zero-spill. Both inputs are public.
+// Both inputs are public.
 __device__ __forceinline__ fasr::ext3 e3_pow_pub20(fasr::ext3 base, uint32_t exp) {
   fasr::ext3 acc = fasr::e3_one();
   fasr::ext3 cur = base;

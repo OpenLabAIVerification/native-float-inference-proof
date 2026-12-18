@@ -778,10 +778,7 @@ pub fn verify_fused_master_cast_ext<T: Dyadic>(
     if slice_claims.len() != n_slices {
         return Err(CastError::LengthMismatch);
     }
-    // The fused-master sibling of the same window. It shares
-    // `validate_reveal_records` with `verify_chained_multi_ext` above precisely
-    // because this is the twin a fix to one of these two has historically been
-    // left out of.
+    // Validate the reveal before it enters the transcript.
     validate_reveal_records(&proof.revealed, frac_bits)?;
     absorb_cast_frac(transcript, frac_bits);
     absorb_revealed(transcript, &proof.revealed);

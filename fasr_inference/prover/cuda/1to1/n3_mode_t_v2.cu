@@ -562,7 +562,7 @@ __global__ void k_n3v2_field_sq_reduce(
 }
 
 // ---- Kernel 3: Exact 33-step binary search + full 107/102-column Mode T v2 witness ----
-// Pure scalar registers (zero local arrays -> 0 B stack / 0 LDL / 0 STL).
+// Use scalars rather than local arrays.
 __global__ void __launch_bounds__(N3V2_TPB, 1) k_n3v2_row_witness(
     const uint64_t* s_digs_in,
     const uint64_t* s_carries_in,

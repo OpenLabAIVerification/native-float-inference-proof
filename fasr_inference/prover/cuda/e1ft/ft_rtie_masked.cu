@@ -496,7 +496,7 @@ __global__ void k_rtie_eq_table(
 }
 
 // 9. Deep level round partial sums S_i(x) for x in {0, 2, 3 (, 4)} (indexed by public blockIdx.y).
-//    1 accumulator per CTA -> low registers, 0 spills. SMEM fully scrubbed before return.
+// One accumulator per CTA. Scrub shared memory before returning.
 __global__ void k_rtie_deep_round(
     const uint64_t* p0_src,
     const uint64_t* q0_src,

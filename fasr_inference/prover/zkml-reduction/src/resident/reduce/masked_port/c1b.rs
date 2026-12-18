@@ -136,7 +136,7 @@ pub fn c1b_list_at(stmt: u8) -> Vec<ClearPart> {
 
 /// CC-24 (P-PROOF-220 form, Z10 tail): the refusal name of a nonempty cast exception list at 0xF6.
 /// `LeanCastProof.exceptions` are flat element indices into a committed vector of weight-dependent
-/// data (`committed_cast_lean.rs`), so no list may be admitted at the full-ZK byte.
+/// data. Refuse the list at the registered statement byte.
 pub const NAME_CC24_EXCEPTIONS: &str = "cast exception list not empty at version 6 (weight-dependent indices)";
 
 #[cfg(any(test, feature = "test-support"))]

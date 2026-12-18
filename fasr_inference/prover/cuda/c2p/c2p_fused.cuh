@@ -125,7 +125,7 @@ __device__ __forceinline__ void leaf_end(uint32_t cv[8], uint32_t buf[16]) {
   cmp8_z<ZM>(cv, buf, 4 * HW, fasr::B3_DERIVE_KEY_MATERIAL | fasr::B3_CHUNK_END | fasr::B3_ROOT, cv);  // PIN_FEND
 }
 
-// Launch with P / 2 threads (P >= 2). 2 CTAs per SM on sm_90 (SMEM 144 P B).
+// Launch with P / 2 threads (P >= 2) and 144 P bytes of shared memory.
 // SALT false: open-profile leaves; records then start with the body.
 template <int M, bool OPEN, bool SALT = true>
 __global__ void __launch_bounds__(256, 2) k_fused_last(NttArgs a, Pass ps, int first, LeafArgs la, OpenArgs oa) {

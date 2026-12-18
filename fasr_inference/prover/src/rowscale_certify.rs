@@ -93,16 +93,7 @@ fn prove_rowscale_certificate_with_sum_sq(
     let a_dev = p.upload_ext(&a_host);
     let xe = p.lift_ext_resident(x);
     let rs = p.sumcheck3_resident(&a_dev, &xe, &xe, t);
-    // COMPLETENESS, in debug only: the sum-check must discharge the RLC of `x`'s
-    // TRUE row sums of squares.
-    //
-    // It is stated against a re-fold and NOT against the `sum_sq` argument, and
-    // the difference is not pedantry: it was a REAL debug-only failure. Comparing
-    // to the argument makes the assertion "the prover told the truth", which is
-    // exactly what the lying-prover gate is built to violate: the whole suite was
-    // green in release and this one test panicked in debug. The property that
-    // actually belongs here is about the sum-check, and it holds for the honest
-    // and the lying caller alike.
+    // Recompute from x: the supplied sum_sq need not be honest.
     #[cfg(debug_assertions)]
     {
         let truth = p.rowdot(x, x, rows, cols);

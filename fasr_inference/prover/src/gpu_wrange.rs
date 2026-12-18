@@ -1,8 +1,5 @@
-//! **R-WRANGE GPU twin (`cuda/reg/wrange.cu`), constant-flow `DEC-62` over Goldilocks `GF(p^3)`.**
-//!
-//! Independent separate author (`L-093`) matching the `Z3A-2` CPU reference
-//! (`zkml-verifier/src/registration_v4/wrange.rs` and `src/registration_prove.rs`)
-//! bit-for-bit on `sm_90`.
+//! GPU weight range proof over Goldilocks GF(p^3).
+//! Its encoding must match the CPU registration verifier.
 //!
 //! Device-resident secret hygiene: all weight cells, witness columns (`x_r`, `a'`,
 //! `mu`, `h`), multiplicity counts, mask coefficients, sum-check block partials,

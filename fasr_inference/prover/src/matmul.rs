@@ -564,12 +564,7 @@ pub fn matmul_int_pre<F: PrimeField>(
     Some(Matrix::new(c_evals, a.n_row_vars, b_col_vars))
 }
 
-/// Fix the first `low_point.len()` (low-order) variables of an evaluation
-/// vector. Same restriction as `DenseMultilinearExtension::fix_variables`
-/// but computed as one parallel eq-weighted contraction per output entry:
-/// ark-poly's version clones the full vector and folds it sequentially,
-/// which at weight-matrix scale (2^28 entries for a 2048x131072
-/// unembedding) is seconds of single-threaded work per matmul proof.
+/// Fix low-order variables with one parallel contraction per output.
 fn fix_low_vars<F: PrimeField>(evals: &[F], n_high: usize, low_point: &[F]) -> Vec<F> {
     let low_len = 1usize << low_point.len();
     let weights = eq_evals(low_point);

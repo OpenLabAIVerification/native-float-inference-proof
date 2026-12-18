@@ -147,15 +147,8 @@ pub fn prove_decode_model_ext(
     let opens = decode_cache_openings_per_step(d.n_q_heads, d.n_kv_heads);
     assert!(
         opens <= zkml_reduction::hash_pcs::K_MAX_OPENINGS,
-        "DECODE STEP REFUSED BEFORE PROVING: At {}q/{}kv one kv-group cache \
-         commitment is opened `n_q/n_kv + 3` = {} times per step \
-         (`decode_cache_openings_per_step`), past the {} `K_MAX_OPENINGS` allows: 2 splice \
-         openings, 1 per query head in the group, 1 bind. This is a COMPLETENESS limit of \
-         this prover, not a forgery — an honest step at this width cannot be produced. The \
-         fix is to batch the step's claims on that commitment into ONE opening; the fixture \
-         width 2q/1kv spends 5 and proves. Refusing here rather than inside \
-         `LigeroProverState::charge_open` is so the failure names the shape instead of \
-         arriving half a proof in.",
+        "DECODE STEP REFUSED BEFORE PROVING: {}q/{}kv requires {} openings per cache \
+         commitment per step, exceeding K_MAX_OPENINGS={}. Batch the claims first.",
         d.n_q_heads,
         d.n_kv_heads,
         opens,

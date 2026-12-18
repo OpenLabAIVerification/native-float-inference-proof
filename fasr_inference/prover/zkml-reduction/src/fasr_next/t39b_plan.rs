@@ -444,7 +444,7 @@ impl T39bPlanConfig {
         }
     }
 
-    /// Explicit `R-RANGE-U` opt-in pending the separate D-B ruling.
+    /// Opt in to R-RANGE-U for the final layer.
     pub const fn layer_15_with_g_n3() -> Self {
         Self {
             has_den: true,

@@ -508,8 +508,7 @@ pub mod reference {
     //! Reference side (tests and `test-support` only): home scalars with a scrub, the prover of
     //! the masked finals (pinned `k_P`, homes and `beta` per kind, with named prover mistakes),
     //! the model opener, the lemma map, the simulator with planted leaks and the statistical
-    //! distinguisher. 1 author with the verifier: the separate-author twin (L-093) is owed with
-    //! the device kernels.
+    //! distinguisher.
     //!
     //! The real side of the simulator is [`prove_shape`] (the reference prover the verifier
     //! accepts), with the closing values from [`closing_terms`]. `sigma` is the lemma model of

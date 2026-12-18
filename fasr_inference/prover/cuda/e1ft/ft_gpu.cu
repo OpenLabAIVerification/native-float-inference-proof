@@ -615,7 +615,7 @@ __device__ __forceinline__ Node build2_dyn(const TreeDev& d, int kind, uint64_t 
   return merge(c0, c1);
 }
 
-// Iterative inline level-L node builder: 1 build2<K> copy, 0 ABI calls, 0 local spills.
+// Iterative inline level-L node builder.
 template <int K, int L>
 struct Build {
   static __device__ __forceinline__ Node at(const TreeDev& d, uint64_t u) {
@@ -1133,7 +1133,7 @@ void k_round_tab(int T, int tc, uint64_t nY, ext3 r, const ext3* __restrict__ eq
 
 // Single child k in {0..3} of streamed round i on level L < LS:
 // F[k] = sum_{yl < 2^i} W[yl] x node_L(u0 + 2 yl), u0 = (y << (i+2)) + (k&1) + ((k>>1) << (i+1)).
-// eq0 holds eqm(d, 0, i+2+L, y) when K == K_W, L <= 1, i > 0, d.nq > 0 (zero Eq[4] local spills).
+// For K_W, L <= 1, i > 0 and d.nq > 0, eq0 holds eqm(d, 0, i+2+L, y).
 template <int K, int L>
 __device__ __forceinline__ Node stream_f_one(const TreeDev& d, int t, uint64_t y, int i,
                                              const ext3* W, int k, ext3 eq0) {
@@ -1404,7 +1404,7 @@ __device__ __forceinline__ void g0(const TreeDev& d, int t, uint64_t y, bool two
   const uint64_t b1 = two ? gl_sub(gl_add(v3, v3), v1) : v3;
   ext3 sw0 = e3_zero(), sw1 = e3_zero();
   if constexpr (K == K_W) {
-    // Compute eqm(q, 2, y) in registers per q (zero Eq[4] local spills for all d.nq).
+    // Compute eqm(q, 2, y) per query.
     for (int q = 0; q < d.nq; q++) {
       const ext3 eq = eqm(d, q, 2, y);
       const ext3* Cbase = c_wr + (4 * t + q) * FT_WRS;

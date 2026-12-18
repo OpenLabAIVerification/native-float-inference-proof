@@ -1189,7 +1189,7 @@ static __global__ void fwdm_silu_gather_cf_kernel(const uint64_t* __restrict__ g
     const uint64_t ok = fcf_msk((frac_ok != 0) & (mag < (1ULL << 62)));
     const uint64_t r_fb = (~ng) & 255ULL;
     const uint32_t rank = (uint32_t)((ok & r_ok) | (~ok & r_fb));
-    // Constant-flow 256-entry select over shared table: 64 groups of 4 scalar accumulators (0 LDL/STL).
+    // Select over the entire shared table using 64 groups of four scalars.
     const uint32_t dg = rank >> 2;
     const uint32_t dl = rank & 3u;
     uint64_t a0 = 0ULL, a1 = 0ULL, a2 = 0ULL, a3 = 0ULL;

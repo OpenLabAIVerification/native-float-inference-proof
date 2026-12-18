@@ -1215,17 +1215,7 @@ impl<T: WireDyadic> ProofWire for CastProof<B, T> {
         for _ in 0..n {
             mags.push(r.varint()?);
         }
-        // `(negative, 0)` is a SECOND SPELLING OF ZERO, and since the reveal
-        // record became `value ‖ target` the two spellings hash to the same
-        // Fiat-Shamir image: so without this the wire carries a bit the
-        // transcript does not, and a relayer can re-spell a valid proof into a
-        // different valid byte string. (The 18-byte record put the sign in
-        // `buf[0]`, which is what used to bind it; `not_one_byte_of_a_serialized_
-        // proof_can_be_flipped_and_still_verify` found the byte the moment that
-        // stopped being true.) The prover cannot emit it ,
-        // `decompose_exact_dyadic` returns `sign = false` for zero: so nothing
-        // honest is refused. Same refusal `get_bs_packed` makes for a
-        // sign-folded vector.
+        // Require a unique encoding of zero, since the transcript binds its value.
         if signs.iter().zip(&mags).any(|(&s, &m)| s && m == 0) {
             return Err(WireError::NonCanonical);
         }
@@ -1536,7 +1526,7 @@ impl ProofWire for LookupReduceProof {
 }
 
 impl ProofWire for MatmulReduceProof {
-    // Masked DS (11.6 (h), ruling E-17): `mu_t`, the rounds, the activation final; no weight final.
+    // Masked DS includes the activation final but not the weight final.
     fn put(&self, w: &mut Vec<u8>) {
         match self.mu_t {
             Some(m) => {

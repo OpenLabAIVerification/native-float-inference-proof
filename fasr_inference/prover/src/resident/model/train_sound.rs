@@ -1013,19 +1013,7 @@ pub fn head_backward_at(
     let sum_exp_field: Vec<B> = sum_exp_int.iter().map(|&d| B::from(d as u64)).collect();
     let two_f = 1i128 << softmax_frac;
     let inv = pow2::<B>(-(softmax_frac as i32));
-    // THE THREE `O(s·dm·Voc)` HOST LOOPS OF THE HEAD BACKWARD.
-    //
-    // Each is keyed with an `hst.` LEAF (`profile::TRAIN_LEAF_PREFIXES`) and
-    // each is rayon-split over its OUTPUT index with the accumulation order
-    // left exactly as it was: ascending over the contracted axis. Goldilocks
-    // is a prime field, so the values are bit-identical, which they have to be:
-    // `grad_w_unemb` is the published weight gradient and `grad_nf` chains into
-    // `grad_x_final`. Gate:
-    // `tests::the_head_backward_loops_are_bit_identical_to_the_serial_nest`.
-    //
-    // At the reference config (`s=32, dm=2048, Voc=131072`) the two contraction
-    // loops are `8.59e9` multiplies EACH. Serial, they were the reason an L=1
-    // rung produced no bucket line for many minutes.
+    // Parallelize outputs, preserving the reduction order for each one.
     let mut grad_logits = vec![B::from(0u64); s * voc];
     crate::profile::timed("hst.head.grad_logits", || {
         grad_logits.par_chunks_mut(voc).enumerate().for_each(|(i, row)| {
@@ -1806,45 +1794,13 @@ pub fn absorb_train_public_metadata(
     t.absorb_u64s(&[step]);
     t.absorb_bytes(&tokens.absorb_bytes());
     train_exponent_ledger(x0_frac, declared).absorb(t);
-    // THE LEARNING RATE. It was absorbed NOWHERE in the repo, while
-    // `a_negative_learning_rate_is_refused`'s doc asserted in as many words that
-    // "`lr` is public and correctly absorbed" and rested a soundness argument on
-    // it. The claim was false; this makes it true rather than softening it.
-    //
-    // What the absence did and did not cost. `lr` is a VERIFIER-HELD statement
-    // parameter, not a proof field, so a prover cannot move it: and a
-    // prover/verifier DISAGREEMENT about it was already caught, because
-    // `verify_sgd_update_ext` emits `W = W' + lr·grad_w_at` and that claim is
-    // then opened against the committed master, which fails for the wrong `lr`.
-    // So this is not a closed forgery. What it buys is what every other public
-    // parameter in this absorb buys: `lr` becomes part of the statement's
-    // FINGERPRINT, so the disagreement is refused BEFORE the first challenge
-    // instead of surviving to a master open several arguments later, and a
-    // future caller who reads `lr` somewhere the anchor does not cover inherits
-    // the binding instead of inheriting the gap.
+    // Bind the verifier-held learning rate before the first challenge.
     t.absorb_bytes(TRAIN_LR_TAG);
     t.absorb_field_element(&lr);
-    // T10. `attn_rms` / `mlp_rms` are `TrainStepPublic` arguments that
-    // `validate_train_exponents` CONSUMES but did not derive, and that no absorb
-    // path anywhere in the repo took. Five holes of exactly this shape were
-    // closed in two weeks: including the RMSNorm row-scale VECTOR under
-    // `ROWSCALE_TAG`: and the parameters that DERIVE that vector were missed by
-    // all five. Two lists, absorbed under their own tag, each length-framed.
+    // Bind both ordered lists of RMSNorm parameters, not just their outputs.
     crate::stark::norm::absorb_rms_params_list(t, attn_rms);
     crate::stark::norm::absorb_rms_params_list(t, mlp_rms);
-    // VERIFIER-BOUNDARY finding #2. The head's statement was in EXACTLY the state
-    // T10 was written about, one site over: absorbed nowhere (this function took
-    // only the two lists) and validated nowhere but `n_col`. It is absorbed as a
-    // one-element LIST rather than through `RmsNormParams::absorb`, so the
-    // length-framing that keeps `[a]` and `[a, a]` apart also keeps the head's
-    // statement from re-segmenting against the `mlp_rms` list that precedes it.
-    //
-    // The absorb is the WEAKER half and is NOT the fix: `r_frac` and
-    // `accuracy_bits` have nothing here to be derived FROM, exactly as at the
-    // attn/mlp sites, so this is all that is available for those two. The fix is
-    // the `head.rms_in` EQUALITY row in
-    // `resident::model::sound::validate_exponent_rows`, which derives `n_col`,
-    // `in_frac` and `eps_magnitude` from the last layer's `x3` reveal.
+    // Frame the head separately so it cannot extend the preceding MLP list.
     crate::stark::norm::absorb_rms_params_list(t, std::slice::from_ref(head_rms));
     t.absorb_bytes(LEAF_FRACS_TAG);
     t.absorb_u64s(&[leaves.len() as u64]);

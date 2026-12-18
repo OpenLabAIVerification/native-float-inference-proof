@@ -411,10 +411,7 @@ impl SoundInferenceStatement {
         }
 
         self.layers.iter().all(|l| {
-            // The nonlinearity selector: an unknown discriminant is REFUSED. A
-            // decoder that defaulted to fp8 would silently verify a bf16 run
-            // against the wrong derived table: the exact shape of the `un_rope`
-            // mutation that `verifier_boundary` found by mutation testing.
+            // Reject unknown formats rather than choosing a default table.
             (l.silu_format == SILU_FORMAT_FP8 || l.silu_format == SILU_FORMAT_BF16)
                 // ONE root per attention projection, not one per head: the
                 // inference prover fuses each projection's head slices under a

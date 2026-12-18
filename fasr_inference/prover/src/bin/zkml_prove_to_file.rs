@@ -587,15 +587,7 @@ fn main() {
         // auditor's `x0` derivation. It is on the outcome because the run that
         // produced it is the run that proved it.
         ids = out.token_ids.clone();
-        // **`ZKML_RIW_CHECK`: the one thing pipeline-sharing could break.**
-        // C-class, default OFF. Moving generation onto the PROVER's
-        // `GpuPipeline` means it now runs after the weight commits, against the
-        // weight registry and the lazy-mirror policy the prover set. Nothing in
-        // the forward reads any of that as a VALUE: but "nothing does" is the
-        // shape of claim this repo has been bitten by, so this re-runs the whole
-        // `R`-step loop in a FRESH pipeline, the old way, and asserts the fed
-        // window and the response are identical. It costs `R` extra forwards and
-        // is a debug knob, not a product path.
+        // Debug control: recompute the token handoff in a fresh pipeline.
         if check_riw {
             let (fed, resp) = zkml_proto::resident::model::sound::generate_greedily(
                 m.x0_frac, &weights, &w_embed_check, &w_unemb_check, &m.token_ids,
@@ -1058,11 +1050,7 @@ fn main() {
 
         zkml_proto::gpu_dispatch::print_report("zkml_prove_to_file");
     }
-    // **AND THE MEMORY, ON THE PATH THAT IS THE WHOLE POINT.** Outside the
-    // `ZKML_PROFILE` gate because `ZKML_RSS_MS` is its own gate and the two
-    // questions are separate: M1 is blocked on memory, not on seconds, and
-    // requiring a second flag to read the first one is how `ZKML_LAZY_MIRROR`
-    // got to be printed-and-unread. Silent unless `ZKML_RSS_MS` is set.
+    // Memory reporting uses ZKML_RSS_MS independently of ZKML_PROFILE.
     print_memory_report();
     // One machine-readable line per run, so a size sweep is a `grep`.
     println!(

@@ -1344,7 +1344,7 @@ fn sorted_unique(v: &[u64]) -> Vec<u64> {
 /// statement byte `0xF6`: 1 record per draw, repeats kept, so the length depends on the draw
 /// count only. Every other byte: the distinct leaves (`sorted_unique`), the `0x04`, `0xF4`, and
 /// `0xF5` bytes do not move. The byte is the decoder key (`masked_port::statement_byte`), else the
-/// byte the process adopted. Separate author from `c2p_verify::verify::opened_set_core`.
+/// byte the process adopted.
 fn opened_leaves_core(applies: &dyn Fn(u8) -> bool, stmt: u8, v: &[u64]) -> Vec<u64> {
     if applies(stmt) {
         let mut u = v.to_vec();

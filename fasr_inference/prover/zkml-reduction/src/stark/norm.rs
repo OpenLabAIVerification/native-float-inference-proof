@@ -92,21 +92,8 @@ impl RmsNormParams {
         )
     }
 
-    /// Absorb every field of the statement under a tagged, length-framed domain
-    /// separator, BEFORE the first challenge derived from it.
-    ///
-    /// # Why this exists
-    ///
-    /// `RmsNormParams` was an UNBOUND PUBLIC PARAMETER: exhaustively grepped, no
-    /// absorb site anywhere in the repo took `in_frac` / `r_frac` /
-    /// `eps_magnitude` / `accuracy_bits`, and no verifier recomputed them. Five
-    /// holes of exactly this shape were closed in two weeks (`WideExpConfig`,
-    /// cast `frac_bits`, `AttnPublic`, `LayerLeafFracs`, and the RMSNorm row-scale
-    /// VECTOR under `ROWSCALE_TAG`): and the parameters that DERIVE that vector
-    /// were missed by all five. `stark::norm` absorbs `sum_sq` and the derived
-    /// `r_field`, which is not a binding on `r_frac`: each side computes
-    /// `r_field` from its own copy, so the absorb records that they agree, which
-    /// is the premise and not the conclusion.
+    /// Bind the parameters before the first challenge. Derived values alone
+    /// do not commit to the input scale, epsilon or accuracy requirement.
     ///
     /// Absorption is the WEAKER half. Where the verifier holds the frac of the
     /// buffer being normalized it must use [`Self::check_bound_to`] instead, and
@@ -334,14 +321,7 @@ pub fn verify_rmsnorm_matrix_chained_ext(
     transcript: &mut Transcript,
     proof: &RmsNormMatrixProofExt,
 ) -> Option<EvalClaim<En>> {
-    // §5.6 ROW 5: THE SCREEN GOES ABOVE THE SHIFT, NOT BELOW IT. The arity pin
-    // below does bound `p.n_col`, and the in-body comment further down says so ,
-    // but it says it one line too late: `1usize << p.n_col` is evaluated FIRST
-    // and panics in debug at `n_col >= 64`. Release masked the shift and then
-    // failed closed, which is why this only ever showed up as a debug/release
-    // divergence. `n_row_vars` is the caller's, not the wire's, but it is shifted
-    // and added here too, so it is bounded by the same ceiling rather than by
-    // trust in today's callers.
+    // Validate both dimensions before shifting by either one.
     if !p.is_admissible() || n_row_vars > zkml_verifier::sound_inference::MAX_LOG2_DIM {
         return None;
     }

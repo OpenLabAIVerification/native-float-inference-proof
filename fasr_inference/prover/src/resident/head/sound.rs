@@ -582,19 +582,11 @@ pub fn prove_resident_head_sound(
             rf_out.clone()
         })
     };
-    // The `R` claimed rows, flat and in claim order.
+    // This temporary host copy is distinct from the encoded proof.
     let logit_rows: Vec<B> = (0..out.len())
         .flat_map(|i| logits[out.pos(i) * vocab..(out.pos(i) + 1) * vocab].iter().copied())
         .collect();
-    // **THE ROWS, COMMITTED** (`ZKML_COMMITTED_LOGIT_ROW`, class S, default 0 ,
-    // `zkml_reduction::committed_logit_row`). ONE commitment over the DECODED
-    // MANTISSAS and the argmax difference limbs; the rows go out EMPTY and the
-    // `R + 4` claims are discharged by one batch and ONE opening at the bottom
-    // of this function.
-    //
-    // HIDING IFF THE WEIGHTS HIDE, and the bit is the unembedding commitment's
-    // own: the same read the auditor makes, so the two cannot drift.
-    // LR-1 (spec v1.3.1 10.16): hiding weights force the committed arm.
+    // A hidden unembedding requires the committed logit-row path.
     let lr_on = clr::prover_arm(w_unemb_c.hide);
     let lr_dims =
         clr::LogitRowDims::new(dims.n_vocab_vars, out.len(), pcs.queries, w_unemb_c.hide);
@@ -676,13 +668,7 @@ pub fn prove_resident_head_sound(
     // `g(s) = L(r_v, s)` is the logits restricted to the vocabulary challenge ,
     // an `S`-element extension vector. `q` is the public ρ-weighted eq-tensor of
     // the claimed positions, which both sides build.
-    //
-    // ponytail: `g` is built by folding the HOST logits matrix, `O(S·vocab)`
-    // extension-by-base multiplies. The cheaper route is `w_v = restrict(W, r_v)`
-    // (`O(dm·vocab)`) then `g = normed · w_v` (`O(S·dm)`): 2x fewer ops at the
-    // reference shape: but it needs its own resident restriction and
-    // `matmul_reduce_top` recomputes the same `w_v` a few lines later anyway.
-    // Upgrade when the head's prove time is the thing being cut.
+    // Fold the host logit rows against the vocabulary point.
     let rho = zkml_reduction::goldilocks::challenge_goldilocks2(t);
     // ON THE COMMITTED ARM the ρ-fold carries the per-row `a_i` (see
     // `response_tie_weights_scaled`) so that the claimed sum is ONE evaluation
@@ -1129,8 +1115,7 @@ pub fn prove_resident_head_sound(
         x_final_claim,
         proof: SoundHeadProof {
             logit_rows: match logit_rows_c {
-                // **THE PLAINTEXT LEAVES THE WIRE.** This is the line the whole
-                // flag exists for.
+                // With a commitment the proof omits the plaintext rows.
                 Some(_) => Vec::new(),
                 None => logit_rows,
             },

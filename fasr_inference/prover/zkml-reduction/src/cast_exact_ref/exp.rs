@@ -3,8 +3,7 @@
 //! cover, the block columns `lo, hi, att`, the pushforwards `Y_lo`, `Y_hi`
 //! and the honest witness of one head.
 //!
-//! Second author: the digit tables come from an exact fixed-point `exp`, not
-//! from the deployed f64 code; the deployed code is only a test oracle.
+//! Construct digit tables from fixed-point exp, not host f64.
 
 use super::epilogue::{eq_ext, mle, E2};
 use super::{add_mod, mul_mod, sub_mod, to_field, P};

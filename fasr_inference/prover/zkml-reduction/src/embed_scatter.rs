@@ -144,21 +144,7 @@ pub fn verify_embed_membership_inner(
         return false;
     }
     for f in &proof.folds[..folds_checked.min(MEMBERSHIP_FOLDS)] {
-        // THE MULTISET IS THE PROMPT. A revealed multiplicity column names every
-        // token that occurs and how often; refused before the root is absorbed,
-        // by the policy the statement declares and not by the proof's own say-so.
-        //
-        // **THIS USED TO BE A COMPARISON AND THAT WAS A LATENT OUT-OF-PROCESS
-        // BUG.** `proof_wire`'s `LigeroCommitment::get` decodes every
-        // intermediate root as `open`, so `f.ftree.m_comm.hide` is `false`
-        // unconditionally on an auditor that read the proof from a file, and
-        // `!=` would have refused every honest hiding proof the moment the
-        // vocabulary was wide enough for `multiplicity_hides` to say `true`. It
-        // never fired because every fixture's vocabulary is under `2^13`, where
-        // the completeness hatch returns `false` and the two sides agreed by
-        // accident. The bit is now DERIVED and the commitment REBUILT inside
-        // `verify_ftree_virtual_with`, which is the same screen and refuses in
-        // both directions: see that function's `hide_m`.
+        // Derive the hiding bit from policy. Multiplicities reveal token counts.
         let hide_m = multiplicity_hides(n_vocab_vars, pcs.queries, hiding_x0);
         let r_lambda = fold_point(t, n_model_vars);
         let e_point = |zeta_t: &[E]| -> Vec<E> { table_fold_point(zeta_t, &r_lambda) };

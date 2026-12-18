@@ -173,10 +173,6 @@ pub fn build_witness<T: crate::dyadic::Dyadic>(
     Some(LeanWitness { cols, exceptions })
 }
 
-// `merged_table`: the non-mutation twin of `merged_table_active`: is DELETED,
-// not moved: it had no caller left once the mutation-aware form became the only
-// one both sides build the table from, and a second body for the LogUp table is
-// precisely the sibling `MEMORY: fix-one-grep-for-siblings` is about.
 
 fn exempt_the_unpaddable_cast_family(
     pcs: &LigeroPcs,

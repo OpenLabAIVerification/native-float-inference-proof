@@ -418,9 +418,7 @@ pub fn note_sink_logup(layer: u32) -> Result<(), String> {
     Ok(())
 }
 
-/// Separate-author CPU reference of the pushforward `k_*(eq(rho_n3))` over bf16 producer codes
-/// (`2^16` entries, bit ordering identical to `head_masked::eq_tab(rho)` where `rho[0]` is MSB).
-/// Track B uses this reference for the `K-SINK` kill probe (`L-093`).
+/// CPU reference over BF16 codes with rho[0] as the most significant bit.
 pub fn pushforward_eq_ref(codes: &[u16], rho: &[E]) -> Result<Vec<E>, String> {
     let n = rho.len();
     if n == 0 || n > 28 {

@@ -945,8 +945,3 @@ pub fn gl2_restrict_model(
         restrict_cols_block_model(m, eq, rows, cols)
     }
 }
-
-// ===========================================================================
-// GPU-FREE GATES. These used to live in `gpu_ntt.rs` and therefore never ran on
-// a developer machine. They run on every build now.
-// ===========================================================================

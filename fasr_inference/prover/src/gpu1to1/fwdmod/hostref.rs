@@ -3,7 +3,7 @@
 //!
 //! Gate mode (`ZKML_FWDMOD_COMPARE`): the host forward has run and kept its
 //! `LayerCapture`; `ForwardRun` runs the module on the same inputs and compares
-//! every op output with these bytes. The host stays the separate-author reference.
+//! each operation against the host reference.
 
 use super::arena::{Alloc, Region};
 use super::capture::{Field, Fracs};

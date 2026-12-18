@@ -164,9 +164,7 @@ pub fn prove_batch_n<F: PrimeField>(
 // via the public digit tables (`WideExpTables::exp_fixed_from_digits`, the same
 // integer rescale chain `wide_exp`/`resident::attn::sound` use). The max shift is
 // what keeps it in range; it cancels in `P = exp/Σexp`, which is why an
-// arbitrary-but-fixed output scale is sound. `attn_exp_matches_stark_layer_ext`
-// pins the two implementations to each other so they cannot drift: this repo
-// has been bitten three times in one day by a fix that did not reach its twin.
+// arbitrary but fixed output scale is valid.
 // ---------------------------------------------------------------------------
 
 /// Bits per digit of the canonical exponential's digit tables.

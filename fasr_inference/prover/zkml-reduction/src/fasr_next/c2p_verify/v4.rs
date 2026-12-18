@@ -1224,7 +1224,7 @@ pub(crate) fn rowscale_claim_in(
 /// Uses the exact `rowscale_vec_0..=2L` off-by-one layout (`slot = if v == 2*L { 0 } else { v + 1 }`),
 /// filler `u = 1` on unused/padded entries, and `lo = 0, hi = 0` on padded entries, so
 /// `sum_v (P * eq(z_hi, slot(v))) * rowscale_vec_v~(z_lo) - 2 * lo~(z) - 2^18 * hi~(z) = 1 - c0 = P * S`.
-/// Soundness error `<= n_w / p^3 < 2^-187`; zero-knowledge leak = 0 bits (public RHS `1`).
+/// The right-hand side of the padded recombination identity is public.
 pub fn rowscale_recomb_claim(shape: (u32, u32, u32), z_recomb: &[E]) -> Result<LinClaim, Refusal> {
     let Some(n_pad) = n_pad_vars_rowscale(shape) else {
         return refuse(Site::Input, format!("{NAME_C2_LAYOUT}: PE{shape:?} is not a mode-7 layout"));

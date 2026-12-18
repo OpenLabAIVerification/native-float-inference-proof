@@ -135,8 +135,8 @@ extern "C" int zkml_ozaki_i8_gemm_on(const signed char* dA, const signed char* d
 
             fprintf(stderr,
                     "[zkml] OZAKI_FALLBACK_WMMA reason=cublas_status status=%d M=%d N=%d K=%d "
-                    "b_col_major=%d: cuBLAS DISABLED for this process, naive WMMA kernel (~4000x off "
-                    "peak). Set ZKML_OZAKI_CUBLAS=0 to skip cuBLAS deliberately.\n",
+                    "b_col_major=%d: cuBLAS disabled for this process; using WMMA. "
+                    "Set ZKML_OZAKI_CUBLAS=0 to skip cuBLAS deliberately.\n",
                     (int)st, M, N, K, b_col_major);
         } else {
             g_cublas_off = true;

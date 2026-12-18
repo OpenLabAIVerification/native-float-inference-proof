@@ -143,8 +143,7 @@ struct GCommit {
   }
 };
 
-// Launch defaults of the timed rows (sm_90: t12 x 128), clamped to the
-// device SMEM limit. The harness sets its own first.
+// Clamp launch defaults to the shared memory limit of the device.
 inline void engine_init() {
   static bool done = false;
   if (done) return;
@@ -1734,7 +1733,7 @@ inline void vmaterialize(const GCommit& g, const std::vector<Claim>& cs, const s
   static_assert(VR_ROUNDS == 3, "materialize kernels fold 3 rounds");
   if (len >= 2) {
     const unsigned nb = red_blocks(n / 2);
-    if (g_vbf() && cc_major() < 10) {  // sm_120 ptxas spills k_f3_round_l: the old kernel there
+    if (g_vbf() && cc_major() < 10) {
       g_vbf_n()++;
       fprintf(stderr, "[C2P-VBF] factored 3-bit fold n=%zu\n", n);
       c2p::k_f3_round_l<<<nb, c2p::RED_THREADS>>>(g.c.rows, g.c.N, g.c.m, rf[0], rf[1], rf[2], t.w[0].p, t.f[0].p,

@@ -3,13 +3,7 @@
 // coordinate 0 first (the write_le bytes). 7 is not a cube mod p, so X^3 - 7
 // is irreducible. Inputs canonical, outputs canonical. Host and device.
 //
-// Multiply forms (all KAT-checked against Python big ints, tests/kat3_*):
-//   e3_mul        = e3_mul_school: 9 wide products, lazy 192-bit sums, 3
-//                 reduces. Fewest SASS instructions of the 3 forms on sm_90
-//   e3_mul_kara   Karatsuba, 6 wide products, lazy 192-bit combine (twin)
-//   e3_mul_eager  Karatsuba, 6 reduced products, mod-p combine (twin)
-// Sums of products: e3acc (Karatsuba, 6 lazy sums, reduce once) needs about
-// half the instructions per term of a reduced running sum on sm_90.
+// The schoolbook and Karatsuba paths use the same canonical layout.
 // Lazy sums: a 128-bit accumulator overflows at 2 products of (p-1)^2, so
 // every lazy sum uses 3 words (u192) and 1 reduce at the end, with
 // 2^128 == -2^32 (mod p). Subtractions inside a lazy sum add a multiple of p
@@ -455,7 +449,7 @@ constexpr u192 E3_OFS = {0xFFFFFFFC00000002ULL, 0xFFFFFFFC00000005ULL, 0x0000000
 
 // ---- multiply ----------------------------------------------------------------
 
-// Karatsuba with lazy 192-bit combine (test twin; more SASS than school).
+// Karatsuba with a lazy 192-bit combine.
 // Pre-adds are canonical (gl_add): a raw sum is 65 bits and its product
 // would not fit 128 bits. Products v_i, m_ij < p^2 < 2^128.
 // Bounds (as integers, before the 3 reduces):

@@ -1,7 +1,7 @@
 // Specialized constant-flow GF(p^3) exp sumcheck & factored MLE kernels (sm_90).
 // Eliminates 5 public slots (analytic eq/causal mask), fuses fold+round, uses
 // row-factored degree-2 accumulation + public causal split + packed held inputs,
-// with zero local-memory spills and pinned host D2H staging.
+// with pinned host staging for device-to-host transfers.
 #include <cuda_runtime.h>
 #include <stdint.h>
 #include <string.h>

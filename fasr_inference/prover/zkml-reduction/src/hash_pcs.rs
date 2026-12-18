@@ -572,15 +572,7 @@ impl LigeroPcs {
         if proof.v.len() != m_cols + pad || dot(&proof.v[..m_cols], &eq_col) != value {
             return false;
         }
-        // Merkle depth over `n_enc` leaves. NOT soundness-load-bearing, and said so
-        // honestly: a wrong-length path already fails the root comparison inside
-        // `verify_path` (a short path stops early on a non-root digest, a long one
-        // folds past it), and the mutation confirms it: deleting this clause leaves
-        // the whole suite green. It is kept as a WORK BOUND: without it the
-        // per-query hashing cost is set by the PROOF (a prover can ship an
-        // arbitrarily long path and make the verifier fold all of it) rather than by
-        // the public shape. The arm-4 assertions in the gate below are regression
-        // guards on wrong-length paths in general, not gates on this clause.
+        // Bound hashing work by the public tree depth before walking any path.
         let depth = n_enc.trailing_zeros() as usize;
         // `rs_encode_to`, not `rs_encode`: with a pad the message is longer than
         // `m_cols` but the domain is still the commitment's `n_enc`.

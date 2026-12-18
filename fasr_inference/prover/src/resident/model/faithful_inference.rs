@@ -3283,19 +3283,8 @@ pub fn derive_inference_row_scales_with(
         // (1) the attention site normalizes the layer INPUT: known exactly, now.
         let (a_r, a_k) =
             crate::profile::timed("rscale.rule", || rule(&cur, Frac(frac), s, dm, target_bits));
-        // (2) PROBE for `xc = bf16(x2)`, which the MLP site normalizes. `x2` is
-        //     the ATTENTION half's output, so the probe runs the attention half
-        //     ALONE: no `mlp_rf` is needed to learn it, and therefore none is
-        //     guessed. (An earlier version ran the whole layer with a seeded
-        //     `mlp_rf`; the seed is by definition the one number this step does
-        //     not know yet, and at real width it blew the budget at layer 7 with
-        //     a seed of `attn_r` and at layer 2 with a seed of `1`: inside a
-        //     PROBE, i.e. in a forward nobody was going to prove.)
-        //
-        //     `xc` IS `x2`: the MLP half's first op is `cast_resident::<Bf16>` on
-        //     an already-bf16 buffer, so the cast is the identity and
-        //     `xc_frac == x2_frac`. The MLP half's own `xc_frac` is asserted equal
-        //     to this in the definitive run below.
+        // Probe attention alone to obtain the MLP input without guessing mlp_rf.
+        // The MLP casts a BF16 buffer to BF16, so xc_frac must equal x2_frac.
         let (xc, x2_frac) = crate::profile::timed("rscale.probe_attn", || {
             let x_dev = p.upload_base(&cur);
             let mut d2h = 0usize;

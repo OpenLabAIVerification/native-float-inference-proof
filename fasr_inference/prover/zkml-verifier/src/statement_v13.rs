@@ -336,7 +336,7 @@ impl LayerDesign {
         Ok(())
     }
 
-    /// A new-design layer needs statement version 3 (lead ruling, 8 Nov).
+    /// Check the layer design against the selected statement version.
     pub fn allowed_at(&self, stmt_version: u8) -> Result<(), &'static str> {
         if crate::fasr_next::base_version(stmt_version) == STMT_V14 {
             // Version 4: the full + C2' design only; the port is refused too.

@@ -14,7 +14,7 @@ use crate::fasr_next::range::{limb_widths, RT};
 use crate::fasr_next::site::{check, reject, Site};
 use crate::fasr_next::tags::{CAST_BATCH, SC_CH, SC_FINALS, SC_ROUND};
 
-/// Final atoms (lead ruling 9 Nov, v1.4.5 errata 6 and 7): `OH, w, L, H`,
+/// Final atoms: `OH, w, L, H`,
 /// the committed limbs of `g1`, then of `g2`, then the 8 block columns.
 pub const HEAD_ATOMS: [&str; 4] = ["OH", "w", "L", "H"];
 pub const BLOCK_ATOMS: [&str; 8] = ["sig", "v", "t", "l0", "l1", "l2", "P_hi", "P_lo"];

@@ -160,7 +160,7 @@ C2P_HD uint64_t add_c(uint64_t a, uint64_t b) {
 #endif
 }
 
-// Canonical a - b via hardware borrow chain (4 IADD3 + 1 IMAD.X on sm_90).
+// Canonical subtraction using a hardware borrow chain.
 C2P_HD uint64_t sub_m(uint64_t a, uint64_t b) {
 #if defined(__CUDA_ARCH__) && __CUDA_ARCH__ >= 1000
   return fasr::gl_sub(a, b);
@@ -253,8 +253,7 @@ C2P_HD void bfly_pow2(uint64_t& u, uint64_t& w, int k) {
 
 // In-register R-point DFT (R = 2, 4, 8, 16) with root w_R; radix-2 DIF, so
 // slot s ends with output bitrev(s). w_(2h)^p = w_16^(8p/h) = 2^(156 8p/h).
-// Stages by template recursion: every index is a constant, so v stays in
-// registers (a runtime h loop put v in local memory on sm_90).
+// Template recursion keeps the butterfly indices constant.
 template <int R, int H, int BS, int P>
 struct DftLoopP {
   static C2P_HD void run(uint64_t* v) {

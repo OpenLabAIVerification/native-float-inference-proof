@@ -653,11 +653,7 @@ thread_local! {
     pub(crate) static MUT_SKIP_FOLD_TIE: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
     pub(crate) static MUT_SKIP_RECOMPOSE: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
     pub(crate) static MUT_SKIP_UV_SUM: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
-    /// Make the PROVER commit a folded-alphabet column that is a legal table row
-    /// but is NOT the fold of the committed `(code, o, p, q)`. Without this hook
-    /// the fold column is derived from those columns and is consistent by
-    /// construction, so the tie has nothing to catch and its mutation is
-    /// vacuously green. This is the forger the tie exists for.
+    /// Test whether a legal table row is tied to its source columns.
     pub(crate) static MUT_FOLD_OVERRIDE: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 

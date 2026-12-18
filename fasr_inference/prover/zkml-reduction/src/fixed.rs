@@ -37,8 +37,7 @@ impl Dyadic for Fixed12 {
         Fixed12 { sign, mag }
     }
     fn max_dyadic() -> (u32, i32) {
-        // Cap chosen < 2^32 so it fits the u32 mantissa; saturation here is
-        // never hit by real activations.
+        // The mantissa is bounded by its u32 representation.
         (u32::MAX, -(LN_FRAC as i32))
     }
 }

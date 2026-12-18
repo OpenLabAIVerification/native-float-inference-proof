@@ -1350,7 +1350,7 @@ pub enum Doors {
     Kat,
 }
 
-/// D2M's record of 1 deferred layer, from RPCS-V's (2 authors, 1 E1).
+/// Convert one deferred layer into its D2M record.
 fn d2m_rec(r: &DeferRecord) -> DeferRec {
     let t1 = r
         .commitments()
@@ -2824,7 +2824,7 @@ mod kat_doors {
 pub mod kill {
     use std::cell::Cell;
     thread_local! {
-        /// The cross-author E1 check off (kill tests only).
+        /// Test-only switch for the E1 check.
         pub static E1_OFF: Cell<bool> = const { Cell::new(false) };
         /// The E-19 SiLU-field refusal off (kill tests only; in-process harnesses).
         pub static E19_OFF: Cell<bool> = const { Cell::new(false) };

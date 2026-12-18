@@ -304,8 +304,7 @@ impl<C: ChallengeField> Drop for MaskedSc<C> {
     }
 }
 
-/// `msc/mu_t` then `msc/eps` on the port transcript `t` through ZKV's `FsChain` view
-/// (lead ruling E-11): the same events the verifier's `verify_instance` reads.
+/// Absorb `msc/mu_t` before drawing `msc/eps`, as in `verify_instance`.
 pub fn port_mu_t_eps(t: &mut crate::transcript::Transcript, mu_t: crate::goldilocks::Ext) -> crate::goldilocks::Ext {
     use crate::fasr_next::fs::absorb_ext;
     use crate::fasr_next::tags::{MSC_EPS, MSC_MU_T};

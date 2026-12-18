@@ -17,7 +17,9 @@ The [registered client](src/bin/pt1_expect.rs) uses helpers from the root crate,
 
 This is a source distribution, not a byte-for-byte mirror of the development repository. It includes selected self-contained tests. Checkpoint-derived fixtures, the original test census, the training example, historical size estimates and machine-specific launchers are not part of the package. Some shared modules still handle older statements and training.
 
-The [device allowlist](src/v4_route.rs) is empty and the [witness authorization](src/gpu1to1/wit_dev.rs) is off. The optional `wire-classify` feature requires trace records that are not distributed, so selecting it causes a build error. None of those records is replaced with a permissive default. Use the [separate build commands](../scripts/README.md), not `--all-features`.
+The [device policy](src/v4_route.rs) has no private exceptions for `OPEN_ONLY_FLAGS`. Private profiles refuse those flags, including the [device witness](src/gpu1to1/wit_dev.rs). The open profile can still use them.
+
+The optional `wire-classify` diagnostic requires trace records that are not distributed. The reduction crate refuses that build. Instrumentation hooks remain in the source. Use the [separate build commands](../scripts/README.md), not `--all-features`.
 
 ## Native tests
 

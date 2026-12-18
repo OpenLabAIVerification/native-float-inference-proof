@@ -223,8 +223,7 @@ mod tests {
         let f = admitted_fraction::<Goldilocks>(62);
         assert!(
             (0.49..=0.51).contains(&f),
-            "the field ceiling 62 admits {f} of Goldilocks — expected ~0.500, the coin flip that \
-             let the R9 reveal forgery through per row"
+            "The 62-bit ceiling admits fraction {f} of Goldilocks, expected about one half"
         );
         // And one bit tighter halves it, as it must.
         let f61 = admitted_fraction::<Goldilocks>(61);

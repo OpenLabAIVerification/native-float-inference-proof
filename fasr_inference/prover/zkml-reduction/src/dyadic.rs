@@ -145,10 +145,7 @@ pub(crate) fn quantize_fields(magnitude: u64, exp2: i32, p: &QParams) -> Option<
         // Mantissa carried into the next exponent bucket.
         exp_field += 1;
         if exp_field > p.max_exp as i32 {
-            // UNREACHABLE: see the twins in `bf16.rs` / `fp16.rs` / `fp8.rs` and
-            // `the_quantizer_carry_backstop_is_unreachable_because_saturation_fires_first`.
-            // Sweep mutation M9 turned all four into `panic!` and 934/934 stayed
-            // green; a 2.05M-input adversarial probe never reached any of them.
+            // Saturate if a carry would exceed the largest finite exponent.
             return Some((p.max_exp, p.max_mant_field));
         }
         mant = 0;

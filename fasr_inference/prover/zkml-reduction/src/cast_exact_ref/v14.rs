@@ -92,7 +92,7 @@ pub fn silu_rank_codes(spec: CastSpec) -> [u8; 256] {
     use crate::resident::mlp::sound::fp8_of_rank;
     use crate::dyadic::Dyadic;
     let g = match spec.grid {
-        Grid::Pierre480 => unreachable!("grid retired 9 Nov"),
+        Grid::Pierre480 => unreachable!("unsupported grid for SiLU ranks"),
         Grid::Ocp448 => Fp8Grid::Ocp448,
     };
     std::array::from_fn(|i| {

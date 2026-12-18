@@ -1497,7 +1497,7 @@ pub struct GpuExpEpiOut<'s> {
 /// Unified `R-ORDER` (`B1`) GPU exp epilogue tail consuming pre-drawn `(beta_lo, beta_hi, gamma_ls)`
 /// and an ALREADY-COMMITTED single oracle-3 [`X3CommitOut`] (zero duplicate `LS_BATCH`/`LS_ROOT`/
 /// `LS_GAMMA` draws, zero duplicate oracle-3 commit) with host-supplied [`GpuExpLsMasks`].
-/// Byte-equal on `sm_90` with `den_p10_c1b::test_ref::prove_exp_epi_v6_ref_tail`.
+/// The tail must match the CPU reference byte for byte.
 #[allow(clippy::too_many_arguments)]
 pub fn prove_exp_epi_v6_gpu_tail<'s, F: FsChain>(
     eng: &Eng,
@@ -1852,7 +1852,7 @@ fn prove_exp_epi_x7_tab_tail<F: FsChain>(
 
 /// Standalone `0xF6` GPU exp epilogue prover (draws `LS_BATCH`, commits oracle 3, absorbs `LS_ROOT`,
 /// draws `LS_GAMMA`, then delegates to [`prove_exp_epi_v6_gpu_tail`]).
-/// Byte-equal on `sm_90` with CPU reference `den_p10_c1b::test_ref::prove_exp_epi_v6_ref`.
+/// The output must match the CPU reference byte for byte.
 #[allow(clippy::too_many_arguments)]
 pub fn prove_exp_epi_v6_gpu<'s, F: FsChain>(
     eng: &Eng,

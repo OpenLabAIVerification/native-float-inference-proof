@@ -2050,7 +2050,7 @@ fn c2p_verify_any(
     #[cfg(feature = "test-support")]
     return v::verify_test(ch, st, &st.params, cs, cl, proof).map_err(|e| format!("{e:?} (test shape)"));
     #[cfg(not(feature = "test-support"))]
-    Err("a C2' test shape (not the settled layout) verifies only in a test build (lead decision 3)".into())
+    Err("a C2' test shape verifies only in a test build".into())
 }
 
 /// `eq(r, c)` over the bits of `c` (bit `j` = variable `j`).

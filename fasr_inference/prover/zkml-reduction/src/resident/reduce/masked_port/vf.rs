@@ -247,9 +247,7 @@ struct HomeBook {
     pending: std::collections::BTreeSet<u32>,
 }
 
-/// Z6: is the version-6 full-ZK DEV byte (exactly 0xF6) in force? The verifier's byte (set by
-/// `set_statement_byte`) or the prover's adopted SB14 byte. Keyed on the exact byte, never on
-/// `base_version`, so 0x04, 0xF4 and 0xF5 are untouched.
+/// Check the adopted statement byte, not the base version.
 pub fn v6zk_in_force() -> bool {
     #[cfg(any(test, feature = "test-support"))]
     {

@@ -1558,6 +1558,7 @@ pub fn forward_logits(
             dims.n_vocab_vars,
         ),
     };
+    // This transfer does not make the logits public statement data.
     let mut logits = p.materialize_secret(&logits_dev).into_public_vec();
     // DROP THE PAD ROWS. `logits` is `rows.len() · vocab` for a restricted head,
     // which is what the doc promises and what the one-row callers'
@@ -2355,6 +2356,7 @@ pub fn prove_model_sound_batch_spill_sv(
             let logits_dev = p.witness_gemm_scaled(
                 &normed, &w_unemb.dev, normed_s, unemb_s, ns, nm, dims.n_vocab_vars,
             );
+            // The full host allocation leaves its erasing owner here.
             let logits = p.materialize_secret(&logits_dev).into_public_vec();
             (x_final, normed, logits)
         });

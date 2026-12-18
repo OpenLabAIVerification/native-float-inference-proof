@@ -1,4 +1,4 @@
-//! Fixed fraction table F-1 for statement version 6 full-ZK (`0xF6`).
+//! Fixed fraction table F-1 for registered DEV statements.
 //!
 //! Replaces the 1,330 per-tensor fitted leaf fracs with one fixed frac per
 //! weight tensor kind (E-25 (1)(f)(iv), D28 form 2a, margin 0) and four fixed

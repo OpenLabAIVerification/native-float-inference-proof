@@ -37,7 +37,7 @@ pub fn open_only() -> Result<(), String> {
     open_only_at(zkml_reduction::privacy_profile::active())
 }
 
-/// Without the private test records, no device path is authorized.
+/// No exceptions for OPEN_ONLY_FLAGS under private profiles.
 pub const LIFTED: [(&str, &str, &str); 0] = [];
 
 pub fn private_lift_ok_at(name: &str, p: Profile, table: &[(&str, &str, &str)]) -> Result<(), String> {
@@ -62,8 +62,7 @@ pub fn flag_open_only(name: &str) -> bool {
         .unwrap_or_else(|e| panic!("{e}"))
 }
 
-/// The startup screen: the first of the 14 open-only flags that `is_set` reports,
-/// under a non-open profile, is refused by name.
+/// On a non-open profile, refuse the first unauthorized OPEN_ONLY_FLAGS entry.
 pub fn screen_open_only_flags_at(p: Profile, is_set: impl Fn(&str) -> bool) -> Result<(), String> {
     for n in OPEN_ONLY_FLAGS {
         flag_open_only_at(n, is_set(n), p)?;

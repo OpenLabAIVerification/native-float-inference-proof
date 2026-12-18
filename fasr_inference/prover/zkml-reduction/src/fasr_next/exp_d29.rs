@@ -701,8 +701,7 @@ pub fn kappa_nonzero<C: ChallengeField>(public: &SplitPublic<C>) -> bool {
 
 #[cfg(any(test, feature = "test-support"))]
 pub mod reference {
-    //! Reference prover side and model opener (tests and `test-support` only). 1 author with
-    //! the verifier: the separate-author twin (L-093) is owed with the device kernels.
+    //! Reference prover and model opener for tests and `test-support`.
     use super::*;
     use crate::fasr_next::field::B;
     use ark_ff::{Field, Zero};

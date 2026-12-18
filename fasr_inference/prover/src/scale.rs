@@ -4,22 +4,8 @@ use zkml_reduction::goldilocks::Goldilocks;
 
 type B = Goldilocks;
 
-/// Appended to a cast panic: which element refused, its true frac, and by how
-/// much the declaration missed. Empty string when there is nothing to add.
-///
-/// # It reads the WHOLE buffer, not just the blamed element (review, item 6)
-///
-/// The earlier version evaluated `min_mantissa_frac` on `vals[index]` alone and
-/// printed its verdict as the site's diagnosis. Two things were wrong with that.
-/// First, `index` is whichever element the cast happened to reject FIRST, which
-/// after the `tighten` fix is not necessarily the worst one: the site's real
-/// question is "how coarse is the declaration for this BUFFER". Second,
-/// `min_mantissa_frac` on one element is a heuristic that aliases (its own doc);
-/// on a buffer of `n` the max washes most of that out. So the numbers below are
-/// buffer-wide maxima, and the blamed element is reported alongside rather than
-/// standing in for them.
-///
-/// Still a HEURISTIC: it is a panic message, not a check.
+/// Report the failed index and buffer-wide estimates separately.
+/// A field alias can skew the reading for a single element.
 pub fn cast_site_diagnosis(vals: &[B], declared: u32, e: &crate::cast::CastError) -> String {
     let crate::cast::CastError::RoundingViolation { index } = e else { return String::new() };
     if vals.get(*index).is_none() {

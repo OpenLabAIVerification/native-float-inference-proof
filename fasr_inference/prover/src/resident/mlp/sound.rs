@@ -562,13 +562,7 @@ pub struct OperandReading {
     pub row_l1_bits: u32,
 
     pub max_mag: u128,
-    /// The widest row's L1 itself, EXACT rather than rounded to a bit width.
-    ///
-    /// Carried because the bit width is far too coarse to gate the closed form
-    /// against the buffer it is a closed form OF: on a spread fixture the loud
-    /// block owns the top bit, so an error in every QUIET element's per-block
-    /// residual moves nothing that `row_l1_bits` can see. It survived a mutation
-    /// that dropped the residual entirely. This does not.
+    /// Exact maximum row L1. Small residuals need not change its bit width.
     pub row_l1: u128,
 }
 

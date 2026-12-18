@@ -810,33 +810,8 @@ fn integer_reading(vals: &[B], frac: Frac) -> Option<(u32, u32)> {
     any.then(|| (need, drop.min(frac.0)))
 }
 
-/// The evidence an over-budget buffer offers, and BOTH levers it could need.
-///
-/// # Why this reports instead of classifying
-///
-/// A buffer over the budget is either (A) a genuine dyadic that is simply too
-/// wide, which only a ROUNDING removes, or (B) not a dyadic at this declaration
-/// at all, which no rounding touches. Two discriminators were tried and both were
-/// wrong, in instructive ways:
-///
-/// * "are the elements placeable by [`min_mantissa_frac`]?": that scan caps at
-///   [`MANTISSA_BITS`] and therefore **cannot see an over-budget true frac at
-///   all** (review R8; the retracted "77 bits" was this blindness). It called a
-///   genuine 63-bit dyadic a loose bound.
-/// * the same scan at cap 64, where an over-budget dyadic IS visible: but a WIDE
-///   mantissa has narrower ALIASES (review R1), so a genuine 63-bit dyadic at
-///   frac 54 reports a best reading of 57 and gets called an alias anyway. At
-///   real-dims widths (45-63 bits) roughly a quarter of a genuine buffer's
-///   elements have a narrower alias, so no threshold separates the cases.
-///
-/// The two are not reliably distinguishable from the field values, and asserting
-/// a verdict that is wrong a quarter of the time is worse than handing over the
-/// numbers. So: report the readings, name both levers with the tell for each, and
-/// let the reader look at the dataflow: which is the only place the answer
-/// actually lives. HEURISTIC, and only a panic message.
-///
-/// Sampled at 256 elements; this runs 63 decomposes each and the caller is on its
-/// way to aborting.
+/// A bounded scan may miss a wide dyadic or find a narrower field alias.
+/// Report readings, not a classification of the underlying values.
 fn over_budget_diagnosis(vals: &[B], analytic: Frac, declared: Frac, drop: u32) -> String {
     const SAMPLE: usize = 256;
     let (mut narrowest, mut widest_best, mut n) = (64u32, 0u32, 0usize);

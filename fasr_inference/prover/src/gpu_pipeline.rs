@@ -321,7 +321,7 @@ impl MaterializedSecret {
         std::mem::take(&mut self.data)
     }
 
-    /// Move public-by-statement output values (such as final model logits) out of the wrapper.
+    /// Transfers ownership to a normal Vec without a wipe-on-drop guarantee.
     pub(crate) fn into_public_vec(mut self) -> Vec<B> {
         std::mem::take(&mut self.data)
     }
@@ -1283,10 +1283,6 @@ impl GpuPipeline {
     /// device-only. This is the "pay for exactly what you read" half of the
     /// lazy-mirror policy; the transfer lands in the ledger and in the
     /// `res.materialize` profile scope.
-    ///
-    /// Using it on every fallthrough is also what keeps the documented "degrades
-    /// gracefully, never panics" behaviour true in lazy mode: a transient CUDA
-    /// failure costs a transfer, not a 280-second run.
     #[track_caller]
     fn host_values<'a>(&mut self, d: &'a DeviceResident<B>, owned: &'a mut MaterializedSecret) -> &'a [B] {
         if d.absent {
@@ -2685,21 +2681,10 @@ impl GpuPipeline {
         assert_eq!(f.len(), g.len(), "sum-check operand length mismatch");
         let n = f.len().trailing_zeros() as usize;
         debug_assert_eq!(1usize << n, f.len(), "power-of-two length");
-        // Stage 3: when BOTH operands are truly device-resident, fold them in place
-        // on the GPU (`sc_init_dev` + the resident round/fold loop): the O(2ⁿ)
-        // operands never cross the bus, only the transcript scalars do. The device
-        // sum-check is bit-identical to `prove_ext` (same round-poly + Fiat–Shamir),
-        // so the returned proof drives the ordinary verifier unchanged.
+        // In-place device folds must preserve the CPU transcript.
         #[cfg(feature = "cuda_kernels")]
         {
-            // ARITY-0 FLOOR. `sc_run_from_ctx` initialises `claimed_sum = 0` and
-            // runs `n` rounds, so at `n == 0` it never enters the loop and returns
-            // 0: while `prove_ext` special-cases arity 0 and returns f[0]·g[0]
-            // (the weight-gradient matmul contracting over a single row). The
-            // finals agree; only the claim differs, so this is a completeness
-            // break rather than a soundness hole, but it is REACHABLE here: unlike
-            // `prove_ext_accel`, this dispatch had no length floor. Found by the
-            // GPU-free model (`sumcheck2_resident_model_zero_var_diverges_from_prove_ext`).
+            // At arity zero the claim is f[0] times g[0], not the empty sum.
             if n > 0 {
             if let (Some(hf), Some(hg)) = (f.backing.device_handle(), g.backing.device_handle()) {
                 let (claimed_sum, proof, point, f_final, g_final) =

@@ -176,7 +176,7 @@ __device__ __forceinline__ void tx_hash_words(const uint32_t key[8], const uint3
   }
 }
 
-// LE256(d) mod p directly from 8 LE uint32 words (zero byte-buffer spill).
+// Reduce the eight little-endian words directly modulo p.
 __device__ __forceinline__ uint64_t tx_le256_mod_p_words(const uint32_t d[8]) {
   const uint64_t w0 = (uint64_t)d[0] | ((uint64_t)d[1] << 32);
   const uint64_t w1 = (uint64_t)d[2] | ((uint64_t)d[3] << 32);
@@ -189,8 +189,7 @@ __device__ __forceinline__ uint64_t tx_le256_mod_p_words(const uint32_t d[8]) {
   return gl_add(r, a3);
 }
 
-// Stage a by-value TxTag into 16 words of shared memory with compile-time
-// constant byte offsets so nvcc reads directly from c[0x0] (0 stack, 0 LDL/STL).
+// Stage a TxTag in shared memory using constant byte offsets.
 __device__ __forceinline__ void tx_stage_tag(const TxTag& t, uint32_t stag[16]) {
 #pragma unroll
   for (int w = 0; w < 16; w++) {

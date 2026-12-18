@@ -148,11 +148,7 @@ impl Fp8 {
             let scaled = abs / 2f64.powi(1 - BIAS) * 8.0;
             let mantissa = scaled.round();
             if mantissa >= 8.0 {
-                // Rounded up across the subnormal/normal boundary: the
-                // nearest representable is the first NORMAL value, not a
-                // clamped subnormal (a clamp here mis-rounds everything
-                // in (7.5, 8) * 2^-9 by a full step downward -- found in
-                // practice by the transformer block's requantization).
+                // Carry into the smallest normal value instead of clamping.
                 return Fp8 { sign, exp: 1, mantissa: 0 };
             }
             return Fp8 { sign, exp: 0, mantissa: mantissa as u8 };

@@ -377,16 +377,9 @@ pub fn prove_rsqrt_approx<F: PrimeField>(
 ) -> u64 {
     let r_real = 1.0 / s_real.sqrt();
     let r_magnitude = rsqrt_magnitude(s_real, r_frac_bits);
-    // Liveness: fail LOUDLY here rather than emitting an `r` the verifier will
-    // silently reject. The old panic came from `decompose_exact_dyadic` running
-    // out of u64: which over Goldilocks (`p < 2^64`) did not fire even when the
-    // residual was 8x too big to represent: the wrapped representative just
-    // looked like some other, small, WRONG residual, and the proof failed at
-    // verification instead. This asks the real question directly.
+    // Check the rounded witness before field reduction can hide overflow.
     if !check_rsqrt_approx::<F>(s, r_magnitude, r_frac_bits, s_frac_bits, accuracy_bits, s_max_magnitude_bits) {
-        // Report the accuracy of the ROUNDED `r` the prover actually reveals. The
-        // old message used the unrounded `r_real`, whose residual is pure f64
-        // cancellation noise (it printed "2^-52 (target 2^-8)" while failing).
+        // Report the rounded witness used by the certificate.
         let r_rounded = (r_magnitude as f64) * 2f64.powi(-(r_frac_bits as i32));
         let achieved = (r_rounded * r_rounded * s_real - 1.0).abs().max(1e-300).log2();
         let residual_frac_bits = 2 * r_frac_bits + s_frac_bits;

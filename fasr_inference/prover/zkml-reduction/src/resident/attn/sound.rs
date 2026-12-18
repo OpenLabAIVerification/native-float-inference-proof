@@ -184,23 +184,8 @@ pub struct HeadProof {
     /// length is a public function of `n_s_vars`, so a prover cannot add,
     /// drop or reorder a block without failing the arity screen.
     pub wide_exp: Vec<WideExpMatrixProofExt>,
-    /// **The committed 2-position wide-exp, one per causal block**: the arm
-    /// [`crate::committed_wide_exp::committed_wide_exp_on`] selects. Exactly one
-    /// of this and [`Self::wide_exp`] is non-empty, and which one is a property
-    /// of the process, not of the proof: both sides read the same flag and the
-    /// arity screens refuse across a mismatch.
-    ///
-    /// **ON THE WIRE since `wire::VERSION` 10** ,
-    /// `zkml_reduction::proof_wire`'s `impl ProofWire for
-    /// CommittedWideExpProof`, and a committed run therefore verifies OUT of
-    /// process (`tests/out_of_process_verify.rs::
-    /// the_committed_wide_exp_arm_verifies_out_of_process`). It did not before:
-    /// `put` skipped the field, `get` rebuilt it empty, and the arity screen
-    /// below then refused the round-tripped file.
-    ///
-    /// With the flag OFF the field is empty and costs its 8-byte length prefix
-    /// and nothing else: no absorb, no challenge, and all six
-    /// `fs_transcript_fingerprint_golden*` hold their v9 digests.
+    /// Committed wide-exp proofs in causal block order. Exactly one of
+    /// `wide_exp_c` and `wide_exp` must agree with the selected mode.
     pub wide_exp_c: Vec<crate::committed_wide_exp::CommittedWideExpProof>,
     /// One Q·Kᵀ reduction per causal block, same order.
     pub scores_mm: Vec<reduce::MatmulReduceProof>,
@@ -912,11 +897,7 @@ pub fn verify_attn_half_sound_general(
         // asserts: so which of these two orders runs is the verifier's own
         // conclusion, and disagreeing about it diverges Fiat-Shamir at the first
         // absorb below.
-        // THE REQUANT ARM SCREEN, the twin of the wide-exp one above. Which arm
-        // ran is read from the same flag on both sides; the screen is what
-        // refuses a mismatch. (Before `wire::VERSION` 16 `requant_c` had no
-        // codec and came back `None` off the wire, so this screen also refused
-        // the prover's OWN round-tripped file; it no longer does.)
+        // The wire representation must match the selected requantization mode.
         let creq = crate::committed_requant::committed_requant_on();
         // The skeleton's form-H requant at its one head: the port's fields empty.
         let skel_req = full || (crate::skel::stages().requant && h == crate::skel::REQ_HEAD);

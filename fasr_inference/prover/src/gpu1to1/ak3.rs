@@ -100,9 +100,7 @@ pub fn pool_hits() -> u64 {
     POOL_HITS.load(Ordering::Relaxed)
 }
 
-/// Verified-zero blocks by length in words. A block enters only after the
-/// sync that shows its scrub done, and serves only this engine's Secret
-/// allocations (R-SC3 pool ruling).
+/// Reuse a secret block only after its scrub has synchronized.
 #[derive(Default)]
 struct Pool {
     by_len: HashMap<usize, Vec<DevBuf<u64>>>,

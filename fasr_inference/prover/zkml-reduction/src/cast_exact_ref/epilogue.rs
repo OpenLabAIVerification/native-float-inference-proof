@@ -1,4 +1,4 @@
-//! Second-author references for the layer epilogue and the requant screen,
+//! CPU references for the layer epilogue and requantization screen,
 //! from the spec v1.2.2 text only: the X7 inner-product weights (9.5), the
 //! X6 opening order (1.8.3, 2.6), the H-7 per-slot budgets (1.4) and the
 //! form-H parameter and denominator screen (1.7.1, 9.1).

@@ -8,7 +8,7 @@
 //! ceil(R / 24)` limbs each; limbs `0 .. k-2` are committed columns, the top
 //! limb is virtual (1.5.5). `ell_t` runs over g1 limbs, then g2 limbs.
 //! Finals order: `OH, w, L, H, g1 limbs, g2 limbs, sig, v, t, l0, l1, l2,
-//! P_hi, P_lo` (OH before w, lead ruling 9 Nov); only committed limbs appear.
+//! P_hi, P_lo`. Only committed limbs appear.
 
 use super::b1::*;
 use super::fs::Chain;

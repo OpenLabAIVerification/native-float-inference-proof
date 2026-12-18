@@ -148,14 +148,7 @@ pub fn check_rsqrt_normalized<F: PrimeField>(s: F, p: &RsqrtNorm, accuracy_bits:
     if sn_frac >= 62 || 2 * base_r_frac + sn_frac >= 127 || p.rem_frac >= 127 || p.e.unsigned_abs() > MAX_E {
         return false;
     }
-    // SIBLING of `check_rsqrt_approx`'s clause (4a), found by the sweep and
-    // carrying the SAME defect: `acc_shift = (2·base_r_frac + sn_frac) − acc`, so
-    // at `accuracy_bits = 0` part (A)'s cap equals its own target, `resid_mag <
-    // target` is one-sided, and `r_norm_mag` may be driven to 0 (`sn` is pinned
-    // to `[1,4)` by the clause below, but nothing pins `r_norm_mag` from below).
-    // No caller declares `0` today (`layernorm` runs 12, `gpt2_loader` 14,
-    // `block` 16), so this is a LATENT twin: fixed anyway, because a fix that
-    // misses a twin has bitten this repo four times.
+    // Zero accuracy would allow a zero reciprocal under the residual bound.
     if accuracy_bits < MIN_RSQRT_ACCURACY_BITS {
         return false;
     }

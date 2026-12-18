@@ -418,8 +418,7 @@ __global__ void k_copy(const uint64_t* t, uint64_t n, int accumulate, uint64_t* 
 }
 
 // s(t) = sum_y f(T(2y) + t (T(2y+1) - T(2y))); monomials: c, degree, 4 u16.
-// Fallback path (nmono > 32 or ntab > 64); launch_bounds(THREADS, 1) eliminates
-// all local-memory spills (0 B stack / 0 LDL / 0 STL) with 960 B SMEM.
+// Fallback for nmono > 32 or ntab > 64.
 template <uint32_t D>
 __global__ void __launch_bounds__(THREADS, 1) k_sc_round(const uint64_t* tabs, uint64_t L, const uint64_t* prog,
                                                           uint32_t nmono, uint32_t lty, uint64_t* partials) {
@@ -478,8 +477,7 @@ __global__ void __launch_bounds__(THREADS, 1) k_sc_round(const uint64_t* tabs, u
 }
 
 // Grouped round for few monomials (nmono <= GRP_MAX), same sums as k_sc_round.
-// Per-thread accumulator in shared memory for D >= 3 + leaves-first evaluation
-// keeps register pressure well below 128 (0 spills for all D <= 4).
+// For D >= 3, keep each thread’s accumulator in shared memory.
 constexpr uint32_t GRP_MAX = 32;
 
 struct Mono {

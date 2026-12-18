@@ -141,7 +141,7 @@ impl RootRecord {
 }
 
 /// `C2P_MAIN(l)` (spec 2.5): `0xC2000001 | (l << 8)`, layer 0 = the constant;
-/// the same at versions 3 and 4 (lead ruling 9 Nov). `l >= 256` is refused.
+/// versions 3 and 4 share this layout. Reject `l >= 256`.
 pub fn c2p_main_id(base: u32, layer: u32) -> Result<u32, Refusal14> {
     if layer >= 256 {
         return Err(Refusal14::LayerIndex);
@@ -326,11 +326,7 @@ pub fn header_schedule_refusal(version: u8, stmt_n_g: u16, header_n_g: u16) -> O
     (crate::fasr_next::base_version(version) == STMT_V14 && stmt_n_g != header_n_g).then_some(Refusal14::Schedule)
 }
 
-/// [`Refusal14::Mode3`] and [`Refusal14::Mode1`] (v1.4.4 draft 11.1, lead
-/// ruling 9 Nov): at version 4 every C2' opening is mode 0 or 7, for every `n_g`.
-///
-/// Exact 0xF6 (`is_v6zk`): every mode but 7 is refused by [`Refusal14::ModeV6zk`], mode 0 (the
-/// unsalted, pad-free `MODE_OPEN`) and mode 3 (256 pads) included. 0xF4, 0xF5 and 0x04 are unchanged.
+/// Version 4 permits modes 0 and 7. The F6 and F7 DEV bytes require mode 7.
 pub fn mode_refusal(version: u8, c2p_mode: u8) -> Option<Refusal14> {
     if crate::fasr_next::is_v6zk(version) {
         return (c2p_mode != MODE_7).then_some(Refusal14::ModeV6zk);

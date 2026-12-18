@@ -1,11 +1,6 @@
 // fasr-cuda blake3.cuh: BLAKE3 hash, keyed_hash and derive_key (any input
 // length, XOF output of any length). Host and device (FASR_HD). Header only.
-// Written from the public BLAKE3 specification (the paper, section 2), not
-// from any repo code. Checked against the official public test vectors by
-// tests/b3_check.cu (host and device).
-// One call hashes one message on one thread (a chunk-level loop). Cost: the
-// CV stack is 54 x 8 words of local memory; fine for a leaf-hash kernel, not
-// a tuned Merkle kernel (that is a later step, with the same KAT as gate).
+// One thread hashes a message using the BLAKE3 specification, section 2.
 #ifndef FASR_BLAKE3_CUH
 #define FASR_BLAKE3_CUH
 

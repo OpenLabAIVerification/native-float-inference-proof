@@ -130,17 +130,7 @@ extern "C" uint64_t* zkml_ozaki_recombine_dev(const int32_t* d_planes, int n_pai
     return d_out; // resident; caller frees via zkml_gl2_free
 }
 
-// -----------------------------------------------------------------------------
-// Fused resident fast-path (deliverable #3): produce the int32 limb planes AND
-// recombine them WITHOUT the host memcpy. Same layout/discipline as
-// zkml_ozaki_int8_gemm_batched, EXCEPT dC stays resident and is recombined in place
-// into a fresh device u64 buffer -- the int32 planes never cross the bus.
-//
-// The limb-pair GEMM is `zkml_ozaki_i8_gemm` (cuda/ozaki_int8_gemm.cu): cuBLAS
-// int8 -> int32 with the naive WMMA kernel as fallback. This file used to carry a
-// private copy of that naive kernel, which is how it stayed 4000x off peak in
-// three places at once.
-// -----------------------------------------------------------------------------
+// Keep int32 limb planes on device until recombination into u64 output.
 
 #define WMMA_M 16
 #define WMMA_N 16

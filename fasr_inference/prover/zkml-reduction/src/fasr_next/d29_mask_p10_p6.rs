@@ -734,8 +734,7 @@ pub mod reference {
     //! Reference side (tests and `test-support` only): the REFERENCE PROVER of 1 head (pads and
     //! `m_av` at the pinned pad PRF `SCAL_TAG` through `SplitSecret::from_seed`, the wire from
     //! `wire()`, the closing values from the verifier's own `build_plan`), the lemma map, the
-    //! simulator, the planted leaks and the statistical distinguisher. 1 author with the
-    //! verifier: the separate-author twin (L-093) is owed with the device kernels.
+    //! simulator, controls and statistical distinguisher.
     //!
     //! `sigma` is the lemma model of the opened closing residual: its data part is a uniform
     //! R-B stand-in from the MSC round-mask PRF (`MASK_TAG`, `c2p_msc.cuh:10-11`). It is not a

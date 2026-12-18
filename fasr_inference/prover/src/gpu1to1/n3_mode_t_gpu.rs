@@ -1732,8 +1732,7 @@ fn prove_mode_t_core<F: FsChain>(inp: &ModeTGroupGpuInput<'_>, cl: CoreLeaf<'_>,
     Ok(ModeTGpuOut { cert, cols_11_dev, rho_n3, lam: [lam[0], lam[1]], peak_device_bytes: peak_bytes })
 }
 
-/// Prove Mode T N3 on layer `L - 1` purely on GPU on the caller's transcript chain `tr`
-/// (matching `n3_mode_t::prove_n3_mode_t_on` byte-for-byte on `sm_90`).
+/// Prove Mode T on the last layer. Match the CPU transcript exactly.
 pub fn prove_n3_mode_t_gpu_on<F: FsChain>(
     inp: &ModeTGpuInput<'_>,
     tr: &mut F,
@@ -1753,7 +1752,7 @@ pub fn prove_n3_mode_t_gpu_on<F: FsChain>(
 /// RP prologue (the verifier's `verify_n3_mode_t_group_on`): `T_LEAF` absorbs the RP `G_N3` leaf
 /// `g` before `T_STMT`, `delta[..15] = g.w`, `zeta = g.zeta`, and the `U_B` leaf offset is
 /// `-2^-ns (c_0 m_0 + c_1 m_1)` of the 2 RP child masks `m_q` (the homes of `g.m_q`, in order).
-/// Exact `0xF6` only. Matches `n3_mode_t::prove_n3_mode_t_group_on` byte-for-byte on `sm_90`.
+/// For 0xF6 only. The transcript must match the CPU group prover.
 pub fn prove_n3_mode_t_group_gpu_on<F: FsChain>(
     inp: &ModeTGroupGpuInput<'_>,
     g: &GroupLeaf,

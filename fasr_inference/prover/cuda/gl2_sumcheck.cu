@@ -1056,7 +1056,7 @@ static int msc_mask_round(MscState* m, uint64_t* d_out, uint32_t j, const uint64
 }
 
 // Single-CTA fused round (half <= 4096, base == 2): sc_round + optional msc_q + msc_h.
-// Constant flow: atom_op, half, j, k, meta, has_tgt are public; zero spills.
+// Public control inputs: atom_op, half, j, k, meta and has_tgt.
 static __global__ void msc_round_small_kernel(
     const uint64_t* __restrict__ f, const uint64_t* __restrict__ g, uint32_t half,
     const uint64_t* __restrict__ effs, const uint64_t* __restrict__ tail,
@@ -1168,7 +1168,7 @@ static __global__ void msc_fold_both_kernel(
 }
 
 // Single-CTA fused deferred fold(pf_j, pf_r) + small round(j, half <= 4096).
-// Constant flow: pf_j, j, pf_half, half, atom ops, meta are public; zero spills.
+// Public control inputs: pf_j, j, pf_half, half, atom ops and meta.
 static __global__ void msc_fold_round_small_kernel(
     const uint64_t* __restrict__ fsrc, uint64_t* __restrict__ fdst,
     const uint64_t* __restrict__ gsrc, uint64_t* __restrict__ gdst,

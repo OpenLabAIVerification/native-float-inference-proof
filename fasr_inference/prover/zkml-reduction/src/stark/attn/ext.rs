@@ -300,17 +300,7 @@ pub struct BatchTwoProofExt {
     pub f_final: E,
 }
 
-/// Bind the claims a batched RLC combines BEFORE its challenge is squeezed.
-///
-/// Without this the reduction is not binding on its inputs: it accepts iff
-/// `sum_i alpha^i (y_i - f(p_i)) = 0`, so a prover who sees `alpha` first solves
-/// that single linear equation for one `y_i` (or one `p_i`), and in most cases
-/// the reduction then emits a byte-IDENTICAL downstream claim. That destroys the
-/// backward induction the commit-nothing design rests on ("output claim true =>
-/// input claims true"). Demonstrated by execution across all three variants
-/// here. The `*_final` scalars that carry claim values between reductions never
-/// enter the transcript on their own: `verify_ext` absorbs only round
-/// polynomials: so nothing else pins them.
+/// Bind each input claim before drawing the challenge that combines them.
 pub fn absorb_eval_claims(transcript: &mut Transcript, claims: &[EvalClaim<E>]) {
     for c in claims {
         transcript.absorb_ext_slice(&c.point);
@@ -419,11 +409,7 @@ pub fn verify_batch_n_multi_ext(
         if cs.is_empty() {
             return None;
         }
-        // Arity guard. The prover asserts it; `eq_eval_ext` only `debug_assert`s,
-        // so in release a short claim point would silently zip-truncate. Host and
-        // resident twins must reject identically: the resident twin already
-        // asserts this, and host/resident asymmetry is a defect family this repo
-        // has been bitten by repeatedly.
+        // Check arity before zipping so a short point cannot truncate evaluation.
         if cs.iter().any(|c| c.point.len() != n_vars) {
             return None;
         }

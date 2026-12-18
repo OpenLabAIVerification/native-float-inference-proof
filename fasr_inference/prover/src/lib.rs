@@ -35,8 +35,7 @@ pub mod gpu_ft_rtie;
 /// and `RLD18` chunked batched masked body driver (0 `.cu` edits).
 #[cfg(all(feature = "cuda_kernels", feature = "field_k3", any(test, feature = "skel")))]
 pub mod gpu_ls_masked;
-/// The C2' commit and opening on the GPU (cuda/c2p), byte-equal to the CPU
-/// reference; the Fiat-Shamir chain stays on the host.
+/// GPU commitments and openings must match the CPU transcript.
 #[cfg(any(feature = "cuda", feature = "cuda_kernels"))]
 pub mod c2p_gpu;
 

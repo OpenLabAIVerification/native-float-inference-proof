@@ -314,7 +314,7 @@ pub fn any_on() -> bool {
 
 /// Version-3 committed-arm flags of the private bundle: at statement version 4 the new-design
 /// sites (exact casts, form B1, TabExp, requant form H) replace them, so the private bundle
-/// leaves them at 0 and the prover refuses them by name if set (spec 11.3, lead ruling 10 Nov).
+/// leaves these flags off and the prover refuses them by name if set.
 /// Only `ZKML_HIDE` and the 11.4 (c2) arms (row scales, logit row) stay at version 4.
 pub const V3_REVEAL_FLAGS: [&str; 11] = [
     "ZKML_COMMITTED_CAST",

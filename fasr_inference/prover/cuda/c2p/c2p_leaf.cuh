@@ -25,8 +25,7 @@ struct LeafArgs {
 
 #if defined(__CUDACC__)
 
-// Runtime uniform 1u in a Hopper UR register (zero vector reg cost): forces
-// ptxas to emit IMAD on the 32-wide FMA pipe instead of IADD3 on the ALU pipe.
+// Use a runtime uniform one to request IMAD for addition.
 __device__ __forceinline__ uint32_t b3_uone() {
   return (uint32_t)(gridDim.x != 0u);
 }

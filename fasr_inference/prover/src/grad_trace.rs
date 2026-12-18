@@ -155,9 +155,8 @@ fn emit_with(site: &str, name: &str, c: GradCap, strict: bool) {
     );
     if c.offgrid > 0 {
         eprintln!(
-            "[GRAD-CAP] {site}.{name}: WARNING — {} element(s) have NO representation under a \
-             {MANTISSA_BITS}-bit scan. The reading above is a lower bound and the buffer's real \
-             cost is unknown (scale::min_mantissa_frac is blind above the budget, review R8).",
+            "[GRAD-CAP] {site}.{name}: {} element(s) exceed the {MANTISSA_BITS}-bit scan. \
+             The reported cost is a lower bound.",
             c.offgrid
         );
     }

@@ -246,23 +246,7 @@ fn find_in_table<F: PrimeField>(table_inputs: &[F], value: F) -> Option<usize> {
     table_inputs.iter().position(|t| *t == value)
 }
 
-/// O(1)-per-lookup index of a table's inputs, keyed by the field element.
-/// Built once per `prove` call so computing `perm` is O(N) rather than
-/// O(N * table_size) -- essential for the full 65k-entry BF16 GELU table.
-/// Assumes distinct table inputs (true for all tables here); on a duplicate
-/// input the first index wins, matching `find_in_table`'s `position`.
-///
-/// **The key is the ELEMENT, not `into_bigint().to_bytes_le()`.** That was a
-/// heap-allocated `Vec<u8>` per table entry AND per probe: one malloc/free per
-/// element on a 2^25-element gather, plus SipHash over a pointer-chased buffer.
-/// `Fp`'s `Hash`/`Eq` are over the same canonical Montgomery limbs the bytes
-/// were an encoding of, so the map is the same map and `perm` is unchanged
-/// (`table_perm_is_unchanged_by_the_key_type`).
-///
-/// ponytail: still SipHash over a HashMap. The open-addressed multiply-shift
-/// `LimbIndex` in `committed_cast_logup` is 10-20x this and is the upgrade path
-/// if `arg.lookup_perm` ever shows up hot again: it needs a first-wins variant
-/// (it is last-wins) and a key for multi-limb fields before it can move here.
+/// Index field elements directly. Duplicate keys keep the first position.
 fn table_index<F: PrimeField>(table_inputs: &[F]) -> HashMap<F, usize> {
     let mut map = HashMap::with_capacity(table_inputs.len());
     for (i, t) in table_inputs.iter().enumerate() {
