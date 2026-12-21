@@ -1,0 +1,11 @@
+[package]
+name = "zkml-verifier"
+version = "0.1.0"
+edition = "2024"
+
+[features]
+field_k3 = []
+stmt_dev = []
+wire-classify = []
+
+[dependencies]
